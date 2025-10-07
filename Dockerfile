@@ -1,30 +1,14 @@
-FROM runpod/pytorch:2.2.0-py3.10-cuda12.1.1-devel-ubuntu22.04
+FROM runpod/pytorch:2.1.0-py3.10-cuda12.1.0-devel
 
 WORKDIR /app
 
-# Install system dependencies
-RUN apt-get update && apt-get install -y \
-    git \
-    wget \
-    && rm -rf /var/lib/apt/lists/*
+# Install dependencies
+RUN pip install --no-cache-dir runpod diffusers accelerate transformers safetensors xformers
 
-# Install Python dependencies
-COPY requirements.txt .
-RUN pip install --no-cache-dir -r requirements.txt
+# Copy model file (6.9GB) into the image
+COPY cyberrealisticPony_v130.safetensors /app/cyberrealisticPony_v130.safetensors
 
-# Copy the handler script
-COPY rp_handler.py .
+# Copy handler
+COPY handler.py /app/handler.py
 
-# Create models directory
-RUN mkdir -p /app/models
-
-# Download the model from URL (you'll need to host it somewhere accessible)
-# Or you can bake it into the image if you build locally
-# For now, the model will be downloaded on first run or you can add it to the image
-
-# Set environment variables
-ENV PYTHONUNBUFFERED=1
-ENV MODEL_PATH=/app/models/JANKUV5TrainedNoobai_v50.safetensors
-
-# Start the handler
-CMD ["python", "-u", "rp_handler.py"]
+CMD ["python", "-u", "handler.py"]
